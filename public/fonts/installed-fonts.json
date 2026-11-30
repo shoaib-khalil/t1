@@ -1,0 +1,15 @@
+{
+    "notosans": {
+        "normal": "\/Users\/abhinav\/htdocs\/tabletrack\/public\/fonts\/notosans_normal_3a78612ccee527414d2c92dcba5096ce",
+        "bold": "notosans_bold_4ff173a9add1504992e56e789e7439da"
+    },
+    "thsarabunnew": {
+        "bold": "C:\\laragon\\www\\t1\\public\\fonts\/thsarabunnew_bold_b83090d65f5feadd087b7aea62b70b56",
+        "bold_italic": "thsarabunnew_bold_italic_2d93e43b10279bf5bd649257ca96f83b"
+    },
+    "bevietnampro": {
+        "normal": "C:\\laragon\\www\\t1\\public\\fonts\/bevietnampro_normal_a37be60c5474d3abd3378451e87efed1",
+        "italic": "C:\\laragon\\www\\t1\\public\\fonts\/bevietnampro_italic_25e6530f30143b7271ed8da5af0025a3",
+        "bold_italic": "bevietnampro_bold_italic_2bcf65b500858a4ad32cd9af6df97203"
+    }
+}
