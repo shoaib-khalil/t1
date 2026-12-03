@@ -226,6 +226,7 @@ Route::middleware(['auth', config('jetstream.auth_session'), 'verified', VerifyR
     Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::get('payments/due', [PaymentController::class, 'due'])->name('payments.due');
     Route::get('payments/expenses', [PaymentController::class, 'expenses'])->name('payments.expenses');
+    Route::get('payments/expenses/print/{id}', [PaymentController::class, 'printExpense'])->name('payments.expenses.print');
     Route::get('payments/recurring-expenses', [RecurringExpenseController::class, 'index'])->name('payments.recurring-expenses');
     Route::get('payments/expenseCategory', [PaymentController::class, 'expenseCategory'])->name('payments.expenseCategory');
 

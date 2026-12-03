@@ -272,7 +272,7 @@
                     <x-select wire:model.live="selectedPaymentMethod" wire:change="filterPaymentMethod" class="block w-full sm:w-fit min-w-[12rem] max-w-[22rem] shrink-0">
                         <option value="">@lang('app.showAll') @lang('modules.report.paymentMethods')</option>
                         <option value="cash">@lang('modules.order.cash')</option>
-                        <option value="upi">@lang('modules.order.upi')</option>
+                        {{-- <option value="upi">@lang('modules.order.upi')</option> --}}
                         <option value="card">@lang('modules.order.card')</option>
                         <option value="razorpay">@lang('modules.order.razorpay')</option>
                         <option value="stripe">@lang('modules.order.stripe')</option>
@@ -496,9 +496,9 @@
                 <th class="p-4 text-xs font-medium tracking-wider text-right text-gray-600 uppercase dark:text-gray-300 bg-green-50 dark:bg-green-900/20">
                 @lang('modules.order.cash')
                 </th>
-                <th class="p-4 text-xs font-medium tracking-wider text-right text-gray-600 uppercase dark:text-gray-300 bg-green-50 dark:bg-green-900/20">
+                {{-- <th class="p-4 text-xs font-medium tracking-wider text-right text-gray-600 uppercase dark:text-gray-300 bg-green-50 dark:bg-green-900/20">
                 @lang('modules.order.upi')
-                </th>
+                </th> --}}
                 <th class="p-4 text-xs font-medium tracking-wider text-right text-gray-600 uppercase dark:text-gray-300 bg-green-50 dark:bg-green-900/20">
                 @lang('modules.order.card')
                 </th>

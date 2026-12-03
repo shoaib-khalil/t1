@@ -21,6 +21,14 @@ class PaymentController extends Controller
         return view('payments.expenses');
     }
 
+    public function printExpense($id)
+    {
+        $expense = \App\Models\Expenses::with('category')->findOrFail($id);
+        $branch = $expense->branch ?? branch();
+
+        return view('payments.expense-print', compact('expense', 'branch'));
+    }
+
     public function expenseCategory()
     {
         return view('payments.expenseCategory');

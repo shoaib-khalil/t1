@@ -121,7 +121,7 @@ class SalesReportExport implements WithMapping, FromCollection, WithHeadings, Wi
         if ($this->paymentMethod) {
             $paymentLabel = match ($this->paymentMethod) {
                 'cash' => __('modules.order.cash'),
-                'upi' => __('modules.order.upi'),
+                // 'upi' => __('modules.order.upi'),
                 'card' => __('modules.order.card'),
                 'razorpay' => __('modules.order.razorpay'),
                 'stripe' => __('modules.order.stripe'),
@@ -144,7 +144,7 @@ class SalesReportExport implements WithMapping, FromCollection, WithHeadings, Wi
             [
                 __('modules.report.totalTaxAmount'),
                 __('modules.order.cash'),
-                __('modules.order.upi'),
+                // __('modules.order.upi'),
                 __('modules.order.card'),
                 __('modules.order.razorpay'),
                 __('modules.order.stripe'),
@@ -179,7 +179,7 @@ class SalesReportExport implements WithMapping, FromCollection, WithHeadings, Wi
         $mappedItem[] = currency_format($item['total_tax_amount'] ?? 0, $this->currencyId);
 
         $mappedItem[] = currency_format($item['cash_amount'], $this->currencyId);
-        $mappedItem[] = currency_format($item['upi_amount'], $this->currencyId);
+        // $mappedItem[] = currency_format($item['upi_amount'], $this->currencyId);
         $mappedItem[] = currency_format($item['card_amount'], $this->currencyId);
         $mappedItem[] = currency_format($item['razorpay_amount'], $this->currencyId);
         $mappedItem[] = currency_format($item['stripe_amount'], $this->currencyId);
@@ -314,7 +314,7 @@ class SalesReportExport implements WithMapping, FromCollection, WithHeadings, Wi
                 DB::raw('SUM(payments.amount) as total_amount'),
                 DB::raw('SUM(CASE WHEN payments.payment_method = "cash" THEN payments.amount ELSE 0 END) as cash_amount'),
                 DB::raw('SUM(CASE WHEN payments.payment_method = "card" THEN payments.amount ELSE 0 END) as card_amount'),
-                DB::raw('SUM(CASE WHEN payments.payment_method = "upi" THEN payments.amount ELSE 0 END) as upi_amount'),
+                // DB::raw('SUM(CASE WHEN payments.payment_method = "upi" THEN payments.amount ELSE 0 END) as upi_amount'),
                 DB::raw('SUM(CASE WHEN payments.payment_method = "razorpay" THEN payments.amount ELSE 0 END) as razorpay_amount'),
                 DB::raw('SUM(CASE WHEN payments.payment_method = "stripe" THEN payments.amount ELSE 0 END) as stripe_amount'),
                 DB::raw('SUM(CASE WHEN payments.payment_method = "flutterwave" THEN payments.amount ELSE 0 END) as flutterwave_amount'),
@@ -462,7 +462,7 @@ class SalesReportExport implements WithMapping, FromCollection, WithHeadings, Wi
                 'tip_amount' => $orderInfo->tip_amount ?? 0,
                 'cash_amount' => $item->cash_amount ?? 0,
                 'card_amount' => $item->card_amount ?? 0,
-                'upi_amount' => $item->upi_amount ?? 0,
+                // 'upi_amount' => $item->upi_amount ?? 0,
                 'discount_amount' => $orderInfo->discount_amount ?? 0,
                 'razorpay_amount' => $item->razorpay_amount ?? 0,
                 'stripe_amount' => $item->stripe_amount ?? 0,

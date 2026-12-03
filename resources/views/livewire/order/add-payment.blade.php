@@ -44,9 +44,9 @@
                             <button class="flex-1 py-2 px-3 text-center border rounded-lg bg-skin-base text-white text-sm" @click="showSplitOptions = false">
                                 {{ __('modules.order.fullPayment') }}
                             </button>
-                            <!-- <button class="flex-1 py-2 px-3 text-center border rounded-lg hover:bg-gray-50 text-sm" wire:click="showSplitOptions = true" @click="showSplitOptions = true">
+                            <button class="flex-1 py-2 px-3 text-center border rounded-lg hover:bg-gray-50 text-sm" wire:click="showSplitOptions = true" @click="showSplitOptions = true">
                                 {{ __('modules.order.splitBill') }}
-                            </button> -->
+                            </button>
                         </div>
 
                         <!-- Payment Methods -->
@@ -90,7 +90,7 @@
                                 <span class="text-sm leading-tight">@lang('modules.order.due')</span>
                             </button> -->
 
-                            @if (module_enabled('StripeTerminal'))                                
+                            @if (module_enabled('StripeTerminal'))
                                 {{-- STRIPE_TERMINAL_POS:BEGIN --}}
                                 @includeIf('stripeterminal::sections.pos.payment-methods')
                                 {{-- STRIPE_TERMINAL_POS:END --}}
@@ -359,7 +359,7 @@
                                                 wire:model.live="splits.{{ $i }}.paymentMethod">
                                                 <option value="cash">{{ __('modules.order.cash') }}</option>
                                                 <option value="card">{{ __('modules.order.card') }}</option>
-                                                <option value="upi">{{ __('modules.order.upi') }}</option>
+                                                {{-- <option value="upi">{{ __('modules.order.upi') }}</option> --}}
                                                 <option value="bank_transfer">{{ __('modules.order.bank_transfer') }}</option>
                                                 <option value="due">{{ __('modules.order.due') }}</option>
                                             </select>
@@ -419,7 +419,7 @@
                                                 wire:model.live="splits.{{ $splitNumber }}.paymentMethod">
                                                 <option value="cash">{{ __('modules.order.cash') }}</option>
                                                 <option value="card">{{ __('modules.order.card') }}</option>
-                                                <option value="upi">{{ __('modules.order.upi') }}</option>
+                                                {{-- <option value="upi">{{ __('modules.order.upi') }}</option> --}}
                                                 <option value="bank_transfer">{{ __('modules.order.bank_transfer') }}</option>
                                                 <option value="due">{{ __('modules.order.due') }}</option>
                                             </select>
@@ -537,7 +537,7 @@
                                                 x-model="$wire.splits[{{ $activeSplitId }}].paymentMethod">
                                                 <option value="cash">{{ __('modules.order.cash') }}</option>
                                                 <option value="card">{{ __('modules.order.card') }}</option>
-                                                <option value="upi">{{ __('modules.order.upi') }}</option>
+                                                {{-- <option value="upi">{{ __('modules.order.upi') }}</option> --}}
                                                 <option value="bank_transfer">{{ __('modules.order.bank_transfer') }}</option>
                                                 <option value="due">{{ __('modules.order.due') }}</option>
                                             </select>

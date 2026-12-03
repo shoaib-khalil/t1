@@ -62,7 +62,7 @@
         <div class="relative flex flex-col lg:flex-row flex-1 min-h-0 gap-x-2 w-full overflow-hidden pt-16 lg:pt-0">
 
             <div class="w-full lg:w-8/12 flex-shrink-0 min-h-0 lg:min-h-0 lg:pt-16">
-       
+
                 @include('pos.menu', ['posMenuFiltersInline' => true])
             </div>
             {{-- Keeps menu width when cart is position:fixed (out of flex flow). --}}
@@ -276,7 +276,7 @@
                         <select id="pos-offline-payment-method" class="block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm">
                             <option value="cash">@lang('modules.order.cash')</option>
                             <option value="card">@lang('modules.order.card')</option>
-                            <option value="upi">@lang('modules.order.upi')</option>
+                            {{-- <option value="upi">@lang('modules.order.upi')</option> --}}
                             <option value="bank_transfer">@lang('modules.order.bank_transfer')</option>
                             <option value="due">@lang('modules.order.due')</option>
                         </select>
