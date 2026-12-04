@@ -29,6 +29,29 @@
                 ])
             @endif
         </div>
+
+        @if (user_can('Show Reports'))
+            @php
+                $todayCashBoxes = [
+                    ['label' => __('modules.dashboard.todayBankTransfer'), 'value' => $todayBankTransfer],
+                    ['label' => __('modules.dashboard.todayCashSale'), 'value' => $todayCashSale],
+                    ['label' => __('modules.dashboard.todayExpense'), 'value' => $todayExpense],
+                    ['label' => __('modules.dashboard.todayCashInHand'), 'value' => $todayCashInHand],
+                ];
+            @endphp
+            <div class="grid w-full grid-cols-1 gap-4 mt-4 sm:grid-cols-2 xl:grid-cols-4">
+                @foreach ($todayCashBoxes as $box)
+                    <div class="bg-white rounded-xl border border-gray-100 p-4 dark:bg-gray-800 dark:border-gray-700">
+                        <p class="text-xs text-gray-400 mb-1.5">{{ $box['label'] }}</p>
+                        <p @class([
+                            'text-2xl font-semibold',
+                            'text-gray-900 dark:text-white' => $box['value'] >= 0,
+                            'text-red-600 dark:text-red-400' => $box['value'] < 0,
+                        ])>{{ currency_format($box['value'], restaurant()->currency_id) }}</p>
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </div>
 
     <div class="grid w-full grid-cols-1 lg:grid-cols-[3fr_2fr] gap-4 p-4">

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Dashboard;
 
+use App\Models\Expenses;
 use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\Payment;
@@ -92,6 +93,21 @@ class RestaurantDashboard extends Component
         $averageDailyPrevious = $totalPreviousMonth / $daysInPreviousMonth;
         $averageDailyPercentChange = calculatePercentChange($averageDailyEarning, $averageDailyPrevious);
 
+        // --- Today bank transfer / cash sale / expense / cash in hand ---
+        $todayPaymentTotals = Payment::where('payments.created_at', '>=', $startUTC)
+            ->where('payments.created_at', '<=', $endUTC)
+            ->whereIn('payments.payment_method', ['cash', 'bank_transfer'])
+            ->select('payments.payment_method', DB::raw('SUM(payments.amount) as total_amount'))
+            ->groupBy('payments.payment_method')
+            ->pluck('total_amount', 'payment_method');
+        $todayBankTransfer = (float) ($todayPaymentTotals['bank_transfer'] ?? 0);
+        $todayCashSale = (float) ($todayPaymentTotals['cash'] ?? 0);
+        // Same business-day window as sales (handles shifts that cross midnight)
+        $todayExpense = (float) Expenses::where('expenses.created_at', '>=', $startUTC)
+            ->where('expenses.created_at', '<=', $endUTC)
+            ->sum('amount');
+        $todayCashInHand = $todayCashSale - $todayExpense;
+
         // --- Weekly / monthly chart ---
         $startOfMonth = now()->startOfMonth()->startOfDay()->toDateTimeString();
         $tillToday = now()->endOfDay()->toDateTimeString();
@@ -174,6 +190,10 @@ class RestaurantDashboard extends Component
             'todayCustomerPercentChange' => $todayCustomerPercentChange,
             'averageDailyEarning' => $averageDailyEarning,
             'averageDailyPercentChange' => $averageDailyPercentChange,
+            'todayBankTransfer' => $todayBankTransfer,
+            'todayCashSale' => $todayCashSale,
+            'todayExpense' => $todayExpense,
+            'todayCashInHand' => $todayCashInHand,
             'salesData' => $salesData,
             'monthlyEarnings' => $monthlyEarnings,
             'chartPercentChange' => $chartPercentChange,
