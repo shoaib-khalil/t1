@@ -251,6 +251,8 @@ Route::middleware(['auth', config('jetstream.auth_session'), 'verified', VerifyR
         Route::get('tax-report', [ReportController::class, 'taxReport'])->name('reports.tax');
         Route::get('refund-report', [ReportController::class, 'refundReport'])->name('reports.refund');
         Route::get('order-report', [ReportController::class, 'orderReport'])->name('reports.orderReport');
+        Route::get('closing-report', [ReportController::class, 'closingReport'])->name('reports.closing');
+        Route::get('closing-report/print', [ReportController::class, 'closingReportPrint'])->name('reports.closing.print');
     });
 
     Route::resource('staff', StaffController::class);

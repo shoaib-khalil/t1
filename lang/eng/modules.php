@@ -2843,4 +2843,32 @@ return [
     ],
 
 
+    'closingReport' => [
+        'title' => 'Closing Report',
+        'closingSummary' => 'Closing Summary',
+        'totalOrders' => 'Total Orders',
+        'totalItems' => 'Total Item Quantity',
+        'totalSale' => 'Total Sale',
+        'tip' => 'Tip',
+        'discount' => 'Discount',
+        'saleExcludingTip' => 'Total Sale (Excluding Tip)',
+        'paymentBreakdown' => 'Sale by Payment Method',
+        'cash' => 'Cash',
+        'card' => 'Card',
+        'bankTransfer' => 'Bank Transfer',
+        'upi' => 'UPI',
+        'other' => 'Other',
+        'expenses' => 'Expenses',
+        'totalExpense' => 'Total Expense',
+        'noExpenses' => 'No expenses in this period',
+        'netTotal' => 'Net Total (Sale - Expense)',
+        'cashSale' => 'Cash Sale',
+        'lessExpense' => 'Less: Expense',
+        'cashInHand' => 'Cash in Hand (Closing)',
+        'uncategorized' => 'Uncategorized',
+        'period' => 'Period',
+        'printedAt' => 'Printed At',
+        'printClosing' => 'Print Closing',
+    ],
+
 ];

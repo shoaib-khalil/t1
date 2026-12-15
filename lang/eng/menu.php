@@ -30,6 +30,7 @@ return array(
     'cancelledOrderReport' => 'Cancelled Order Report',
     'removedKotItemReport' => 'Removed KOT Item Report',
     'deleteOrderReport' => 'Delete Order Report',
+    'closingReport' => 'Closing Report',
     'taxReport' => 'Tax Report',
     'settings' => 'Settings',
     'signOut' => 'Sign Out',

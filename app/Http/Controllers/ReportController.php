@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ClosingReportService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ReportController extends Controller
@@ -84,5 +86,30 @@ class ReportController extends Controller
     public function orderReport()
     {
         return view('reports.order-report');
+    }
+
+    public function closingReport()
+    {
+        return view('reports.closing-report');
+    }
+
+    public function closingReportPrint(Request $request)
+    {
+        abort_unless(in_array('Report', restaurant_modules()), 403);
+        abort_unless(user_can('Show Reports'), 403);
+
+        $dateFormat = restaurant()->date_format ?? 'd-m-Y';
+        $today = Carbon::now(timezone())->format($dateFormat);
+
+        $start = $request->query('start', $today);
+        $end = $request->query('end', $today);
+
+        try {
+            $report = ClosingReportService::calculate($start, $end);
+        } catch (\Throwable $e) {
+            $report = ClosingReportService::calculate($today, $today);
+        }
+
+        return view('reports.closing-print', compact('report'));
     }
 }
