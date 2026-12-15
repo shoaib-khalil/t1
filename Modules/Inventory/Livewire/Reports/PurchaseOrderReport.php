@@ -23,8 +23,8 @@ class PurchaseOrderReport extends Component
 
     public function mount(): void
     {
-        $this->startDate = now()->startOfMonth()->format('Y-m-d');
-        $this->endDate = now()->format('Y-m-d');
+        $this->startDate = now(timezone())->startOfMonth()->format('Y-m-d');
+        $this->endDate = now(timezone())->format('Y-m-d');
     }
 
     public function updated($propertyName): void
@@ -36,8 +36,8 @@ class PurchaseOrderReport extends Component
 
     public function clearFilters(): void
     {
-        $this->startDate = now()->startOfMonth()->format('Y-m-d');
-        $this->endDate = now()->format('Y-m-d');
+        $this->startDate = now(timezone())->startOfMonth()->format('Y-m-d');
+        $this->endDate = now(timezone())->format('Y-m-d');
         $this->supplierId = '';
         $this->status = '';
         $this->paymentStatus = '';
@@ -60,7 +60,7 @@ class PurchaseOrderReport extends Component
 
     public function exportCsv()
     {
-        $fileName = 'purchase-order-report-' . now()->format('Ymd_His') . '.csv';
+        $fileName = 'purchase-order-report-' . now(timezone())->format('Ymd_His') . '.csv';
         $orders = $this->baseQuery()->get();
 
         return response()->streamDownload(function () use ($orders) {

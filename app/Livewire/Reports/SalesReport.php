@@ -156,7 +156,7 @@ class SalesReport extends Component
 
             // Extract time from boundaries for shift filtering
             $startTime = $boundaries['start']->format('H:i');
-            $endTime = $boundaries['end']->format('H:i');
+            $endTime = $boundaries['end']->format('H:i:s');
         } else {
             // Normalize time values to ensure they're in H:i format
             $normalizedStartTime = $this->normalizeTime($this->startTime);
@@ -167,11 +167,11 @@ class SalesReport extends Component
                 ->setTimezone('UTC')->toDateTimeString();
 
             $endDateTime = Carbon::createFromFormat($dateFormat . ' H:i', $this->endDate . ' ' . $normalizedEndTime, $timezone)
-                ->setTimezone('UTC')->toDateTimeString();
+                ->endOfMinute()->setTimezone('UTC')->toDateTimeString();
 
             // Parse time values safely
             $startTime = Carbon::createFromFormat('H:i', $normalizedStartTime, $timezone)->setTimezone('UTC')->format('H:i');
-            $endTime = Carbon::createFromFormat('H:i', $normalizedEndTime, $timezone)->setTimezone('UTC')->format('H:i');
+            $endTime = Carbon::createFromFormat('H:i', $normalizedEndTime, $timezone)->endOfMinute()->setTimezone('UTC')->format('H:i:s');
         }
 
         return compact('timezone', 'offset', 'startDateTime', 'endDateTime', 'startTime', 'endTime', 'isToday');
@@ -364,10 +364,10 @@ class SalesReport extends Component
         if ($normalizedStartTime > $normalizedEndTime) {
             $endBase->addDay();
         }
-        $endDateTime = $endBase->setTimeFromTimeString($normalizedEndTime)->setTimezone('UTC')->toDateTimeString();
+        $endDateTime = $endBase->setTimeFromTimeString($normalizedEndTime)->endOfMinute()->setTimezone('UTC')->toDateTimeString();
 
         $startTime = Carbon::createFromFormat('H:i', $normalizedStartTime, $timezone)->setTimezone('UTC')->format('H:i');
-        $endTime = Carbon::createFromFormat('H:i', $normalizedEndTime, $timezone)->setTimezone('UTC')->format('H:i');
+        $endTime = Carbon::createFromFormat('H:i', $normalizedEndTime, $timezone)->endOfMinute()->setTimezone('UTC')->format('H:i:s');
 
         $baseQuery = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
@@ -763,9 +763,9 @@ class SalesReport extends Component
             if ($normalizedStartTime > $normalizedEndTime) {
                 $endBase->addDay();
             }
-            $endDateTime = $endBase->setTimeFromTimeString($normalizedEndTime)->setTimezone('UTC')->toDateTimeString();
+            $endDateTime = $endBase->setTimeFromTimeString($normalizedEndTime)->endOfMinute()->setTimezone('UTC')->toDateTimeString();
             $startTime = Carbon::createFromFormat('H:i', $normalizedStartTime, $dateTimeData['timezone'])->setTimezone('UTC')->format('H:i');
-            $endTime = Carbon::createFromFormat('H:i', $normalizedEndTime, $dateTimeData['timezone'])->setTimezone('UTC')->format('H:i');
+            $endTime = Carbon::createFromFormat('H:i', $normalizedEndTime, $dateTimeData['timezone'])->endOfMinute()->setTimezone('UTC')->format('H:i:s');
 
             $chargeAmounts = [];
             foreach ($charges as $charge) {
@@ -1008,7 +1008,8 @@ class SalesReport extends Component
                 'discount_amount' => $orderInfo->discount_amount ?? 0,
                 'tip_amount' => $orderInfo->tip_amount ?? 0,
                 'delivery_fee' => $orderInfo->delivery_fee ?? 0,
-                'cash_amount' => $item->cash_amount ?? 0,
+                // Tip is paid to staff from the cash drawer, so cash is shown after tip (same as Closing)
+                'cash_amount' => ($item->cash_amount ?? 0) - ($orderInfo->tip_amount ?? 0),
                 'card_amount' => $item->card_amount ?? 0,
                 'upi_amount' => $item->upi_amount ?? 0,
                 'bank_transfer_amount' => $item->bank_transfer_amount ?? 0,

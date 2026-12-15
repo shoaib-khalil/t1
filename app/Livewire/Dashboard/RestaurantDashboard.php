@@ -79,55 +79,65 @@ class RestaurantDashboard extends Component
         $todayCustomerPercentChange = calculatePercentChange($todayCustCount, $yesterdayCustCount);
 
         // --- Average daily earning stat (same logic as AverageDailyEarning::mount) ---
-        $daysInMonth = now()->format('d');
-        $daysInPreviousMonth = now()->subMonth()->daysInMonth;
+        // Months/days in restaurant timezone, converted to UTC for orders.date_time
+        $localNow = now(timezone());
+        $utcOffset = $localNow->format('P');
+        $monthStartUTC = $localNow->copy()->startOfMonth()->setTimezone('UTC')->toDateTimeString();
+        $monthEndUTC = $localNow->copy()->endOfMonth()->setTimezone('UTC')->toDateTimeString();
+        $prevMonthStartUTC = $localNow->copy()->subMonthNoOverflow()->startOfMonth()->setTimezone('UTC')->toDateTimeString();
+        $prevMonthEndUTC = $localNow->copy()->subMonthNoOverflow()->endOfMonth()->setTimezone('UTC')->toDateTimeString();
+
+        $daysInMonth = (int) $localNow->format('d');
+        $daysInPreviousMonth = $localNow->copy()->subMonthNoOverflow()->daysInMonth;
         $totalEarningsMonth = Order::where('status', 'paid')
-            ->whereYear('date_time', now()->year)
-            ->whereMonth('date_time', now()->month)
+            ->whereBetween('orders.date_time', [$monthStartUTC, $monthEndUTC])
             ->sum('total');
         $totalPreviousMonth = Order::where('status', 'paid')
-            ->whereYear('date_time', now()->subMonth()->year)
-            ->whereMonth('date_time', now()->subMonth()->month)
+            ->whereBetween('orders.date_time', [$prevMonthStartUTC, $prevMonthEndUTC])
             ->sum('total');
         $averageDailyEarning = ($totalEarningsMonth / $daysInMonth);
         $averageDailyPrevious = $totalPreviousMonth / $daysInPreviousMonth;
         $averageDailyPercentChange = calculatePercentChange($averageDailyEarning, $averageDailyPrevious);
 
         // --- Today bank transfer / cash sale / expense / cash in hand ---
-        $todayPaymentTotals = Payment::where('payments.created_at', '>=', $startUTC)
-            ->where('payments.created_at', '<=', $endUTC)
+        // Same rule as Closing and Sales report: orders created today (orders.date_time)
+        $todayPaymentTotals = Payment::join('orders', 'orders.id', '=', 'payments.order_id')
+            ->where('orders.date_time', '>=', $startUTC)
+            ->where('orders.date_time', '<=', $endUTC)
+            ->whereIn('orders.status', ['paid', 'payment_due']) // same statuses as Sales report
             ->whereIn('payments.payment_method', ['cash', 'bank_transfer'])
             ->select('payments.payment_method', DB::raw('SUM(payments.amount) as total_amount'))
             ->groupBy('payments.payment_method')
             ->pluck('total_amount', 'payment_method');
         $todayBankTransfer = (float) ($todayPaymentTotals['bank_transfer'] ?? 0);
-        $todayCashSale = (float) ($todayPaymentTotals['cash'] ?? 0);
-        // Same business-day window as sales (handles shifts that cross midnight)
-        $todayExpense = (float) Expenses::where('expenses.created_at', '>=', $startUTC)
-            ->where('expenses.created_at', '<=', $endUTC)
+        // Tip is paid to staff from the cash drawer (same as Closing)
+        $todayTip = (float) Order::where('orders.date_time', '>=', $startUTC)
+            ->where('orders.date_time', '<=', $endUTC)
+            ->whereIn('orders.status', ['paid', 'payment_due'])
+            ->sum('tip_amount');
+        $todayCashSale = (float) ($todayPaymentTotals['cash'] ?? 0) - $todayTip;
+        // Expenses by the date chosen on the expense form (expense_date)
+        $todayExpense = (float) Expenses::whereDate('expenses.expense_date', $boundaries['calendar_date'])
             ->sum('amount');
         $todayCashInHand = $todayCashSale - $todayExpense;
 
         // --- Weekly / monthly chart ---
-        $startOfMonth = now()->startOfMonth()->startOfDay()->toDateTimeString();
-        $tillToday = now()->endOfDay()->toDateTimeString();
-        $startOfLastMonth = now()->subMonth()->startOfMonth()->startOfDay()->toDateTimeString();
-        $endOfLastMonth = now()->subMonth()->endOfMonth()->endOfDay()->toDateTimeString();
+        $tillTodayUTC = $localNow->copy()->endOfDay()->setTimezone('UTC')->toDateTimeString();
 
         $salesData = Order::select(
-            DB::raw('DATE(date_time) as date'),
+            DB::raw("DATE(CONVERT_TZ(date_time, '+00:00', '{$utcOffset}')) as date"),
             DB::raw('SUM(total) as total_sales')
         )
-            ->whereDate('orders.date_time', '>=', $startOfMonth)->whereDate('orders.date_time', '<=', $tillToday)
+            ->whereBetween('orders.date_time', [$monthStartUTC, $tillTodayUTC])
             ->where('status', 'paid')
             ->groupBy('date')
             ->orderBy('date', 'asc')
             ->get();
 
-        $monthlyEarnings = Order::whereDate('orders.date_time', '>=', $startOfMonth)->whereDate('orders.date_time', '<=', $tillToday)
+        $monthlyEarnings = Order::whereBetween('orders.date_time', [$monthStartUTC, $tillTodayUTC])
             ->where('status', 'paid')
             ->sum('total');
-        $previousEarnings = Order::whereDate('orders.date_time', '>=', $startOfLastMonth)->whereDate('orders.date_time', '<=', $endOfLastMonth)
+        $previousEarnings = Order::whereBetween('orders.date_time', [$prevMonthStartUTC, $prevMonthEndUTC])
             ->where('status', 'paid')
             ->sum('total');
         $chartPercentChange = calculatePercentChange($monthlyEarnings, $previousEarnings);

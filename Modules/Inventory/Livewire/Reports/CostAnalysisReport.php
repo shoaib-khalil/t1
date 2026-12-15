@@ -20,8 +20,8 @@ class CostAnalysisReport extends Component
 
     public function mount()
     {
-        $this->startDate = Carbon::now()->startOfMonth()->format('Y-m-d');
-        $this->endDate = Carbon::now()->format('Y-m-d');
+        $this->startDate = Carbon::now(timezone())->startOfMonth()->format('Y-m-d');
+        $this->endDate = Carbon::now(timezone())->format('Y-m-d');
         $this->loadReportData();
     }
 
@@ -75,7 +75,7 @@ class CostAnalysisReport extends Component
     private function getCOGSData($startDate, $endDate)
     {
         $movements = InventoryMovement::query()
-            ->whereBetween('created_at', [$startDate, $endDate])
+            ->whereBetween('created_at', restaurantDayUtcRange($startDate, $endDate))
             ->whereIn('transaction_type', [
                 InventoryMovement::TRANSACTION_TYPE_ORDER_USED,
                 InventoryMovement::TRANSACTION_TYPE_WASTE
@@ -110,7 +110,7 @@ class CostAnalysisReport extends Component
                     $q->where('name', 'like', '%' . $this->searchTerm . '%');
                 });
             })
-            ->whereBetween('created_at', [$this->startDate, $this->endDate])
+            ->whereBetween('created_at', restaurantDayUtcRange($this->startDate, $this->endDate))
             ->with(['item.unit'])
             ->latest()
             ->paginate(10);

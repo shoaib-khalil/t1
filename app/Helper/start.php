@@ -1091,6 +1091,39 @@ if (!function_exists('getBranchOperationalShifts')) {
     }
 }
 
+if (!function_exists('restaurantDayUtcRange')) {
+    /**
+     * UTC start/end (Y-m-d H:i:s) of a calendar day in the restaurant timezone.
+     * The day changes at 12:00 AM restaurant time. Use with whereBetween() on
+     * UTC columns (orders.date_time, created_at, recorded_at ...).
+     *
+     * @param \Carbon\Carbon|string|null $startDate Local date (default today)
+     * @param \Carbon\Carbon|string|null $endDate   Local date (default = $startDate)
+     * @return array{0: string, 1: string}
+     */
+    function restaurantDayUtcRange($startDate = null, $endDate = null, $tz = null): array
+    {
+        $tz = $tz ?: (timezone() ?: 'UTC');
+
+        $toLocal = function ($date) use ($tz) {
+            if ($date instanceof \DateTimeInterface) {
+                // Use the date as written (wall clock) as the restaurant-local date
+                return Carbon::parse($date->format('Y-m-d H:i:s'), $tz);
+            }
+
+            return $date ? Carbon::parse($date, $tz) : Carbon::now($tz);
+        };
+
+        $start = $toLocal($startDate)->startOfDay();
+        $end = $toLocal($endDate ?? $startDate)->endOfDay();
+
+        return [
+            $start->setTimezone('UTC')->toDateTimeString(),
+            $end->setTimezone('UTC')->toDateTimeString(),
+        ];
+    }
+}
+
 if (!function_exists('getBusinessDayBoundaries')) {
     /**
      * Get business day boundaries based on operational shifts
@@ -1109,11 +1142,13 @@ if (!function_exists('getBusinessDayBoundaries')) {
         
         if (!$branch) {
             // Fallback to calendar day
-            $date = $date ? Carbon::parse($date) : now();
             $tz = timezone() ?? 'UTC';
+            $date = $date instanceof \DateTimeInterface
+                ? Carbon::instance($date)->setTimezone($tz)
+                : ($date ? Carbon::parse($date, $tz) : Carbon::now($tz));
             return [
-                'start' => Carbon::parse($date, $tz)->startOfDay(),
-                'end' => Carbon::parse($date, $tz)->endOfDay(),
+                'start' => $date->copy()->startOfDay(),
+                'end' => $date->copy()->endOfDay(),
                 'timezone' => $tz,
                 'calendar_date' => $date->toDateString()
             ];
@@ -1124,9 +1159,25 @@ if (!function_exists('getBusinessDayBoundaries')) {
         $restaurant = $branch->restaurant;
         $restaurantTimezone = $restaurant->timezone ?? 'UTC';
 
-        $currentTime = $date
-            ? Carbon::parse($date, $restaurantTimezone)
-            : Carbon::now($restaurantTimezone);
+        // A Carbon/DateTime is a real moment (e.g. now() in UTC): convert it to restaurant time.
+        // A plain string (e.g. "2026-12-14") is read as a restaurant-local date/time.
+        $currentTime = $date instanceof \DateTimeInterface
+            ? Carbon::instance($date)->setTimezone($restaurantTimezone)
+            : ($date ? Carbon::parse($date, $restaurantTimezone) : Carbon::now($restaurantTimezone));
+
+        // Reports, dashboard and closing follow the normal calendar day:
+        // the day changes at 12:00 AM (midnight) in the restaurant timezone,
+        // regardless of the operational shifts configured for the branch.
+        $calendarDayStart = $currentTime->copy()->startOfDay();
+        $calendarDayEnd = $currentTime->copy()->endOfDay();
+
+        return [
+            'start' => $calendarDayStart,
+            'end' => $calendarDayEnd->copy(),
+            'business_day_end' => $calendarDayEnd,
+            'timezone' => $restaurantTimezone,
+            'calendar_date' => $currentTime->toDateString(),
+        ];
 
         $boundaryCacheKey = $branchId . '|' . $currentTime->format('Y-m-d H:i');
         if (isset($boundaryResultCache[$boundaryCacheKey])) {

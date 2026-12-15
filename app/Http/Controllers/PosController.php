@@ -113,7 +113,7 @@ class PosController extends Controller
         foreach ($deliveryExecutives as $executive) {
             $hasUndeliveredOrder = Order::where('delivery_executive_id', $executive->id)
                 ->whereNotIn('order_status', OrderStatus::terminalProgressValues())
-                ->whereDate('date_time', '=', now()->toDateString())
+                ->whereBetween('date_time', restaurantDayUtcRange())
                 ->exists();
             $deliveryExecutiveBusyMap[$executive->id] = $hasUndeliveredOrder;
         }

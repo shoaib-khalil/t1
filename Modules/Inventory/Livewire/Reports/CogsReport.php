@@ -26,8 +26,8 @@ class CogsReport extends Component
 
     public function mount()
     {
-        $this->startDate = Carbon::now()->startOfMonth()->format('Y-m-d H:i:s');
-        $this->endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+        $this->startDate = Carbon::now(timezone())->startOfMonth()->format('Y-m-d H:i:s');
+        $this->endDate = Carbon::now(timezone())->endOfDay()->format('Y-m-d H:i:s');
         $this->categories = InventoryItemCategory::all();
         $this->generateReport();
     }
@@ -40,7 +40,7 @@ class CogsReport extends Component
         // Get inventory movements for order usage
         $query = InventoryMovement::query()
             ->join('inventory_items', 'inventory_movements.inventory_item_id', '=', 'inventory_items.id')
-            ->whereBetween('inventory_movements.created_at', [$this->startDate, $this->endDate])
+            ->whereBetween('inventory_movements.created_at', restaurantDayUtcRange($this->startDate, $this->endDate))
             ->where('inventory_movements.transaction_type', InventoryMovement::TRANSACTION_TYPE_ORDER_USED);
 
         if ($this->selectedCategory !== 'all') {
@@ -73,7 +73,7 @@ class CogsReport extends Component
         $orderItems = OrderItem::query()
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->leftJoin('menu_item_variations', 'order_items.menu_item_variation_id', '=', 'menu_item_variations.id')
-            ->whereBetween('orders.date_time', [$this->startDate, $this->endDate])
+            ->whereBetween('orders.date_time', restaurantDayUtcRange($this->startDate, $this->endDate))
             ->where('orders.status', 'paid')
             ->select([
                 'order_items.menu_item_id',
@@ -87,7 +87,7 @@ class CogsReport extends Component
         $orderItemModifierOptions = OrderItemModifierOption::query()
             ->join('order_items', 'order_item_modifier_options.order_item_id', '=', 'order_items.id')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
-            ->whereBetween('orders.date_time', [$this->startDate, $this->endDate])
+            ->whereBetween('orders.date_time', restaurantDayUtcRange($this->startDate, $this->endDate))
             ->where('orders.status', 'paid')
             ->select([
                 'order_item_modifier_options.modifier_option_id',

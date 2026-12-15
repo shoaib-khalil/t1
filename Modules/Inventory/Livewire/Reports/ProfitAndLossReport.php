@@ -28,8 +28,8 @@ class ProfitAndLossReport extends Component
 
     public function mount()
     {
-        $this->startDate = Carbon::now()->startOfMonth()->format('Y-m-d H:i:s');
-        $this->endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+        $this->startDate = Carbon::now(timezone())->startOfMonth()->format('Y-m-d H:i:s');
+        $this->endDate = Carbon::now(timezone())->endOfDay()->format('Y-m-d H:i:s');
         $this->categories = ItemCategory::all();
         $this->generateReport();
     }
@@ -59,7 +59,7 @@ class ProfitAndLossReport extends Component
             ->join('menu_items', 'order_items.menu_item_id', '=', 'menu_items.id')
             ->join('item_categories', 'menu_items.item_category_id', '=', 'item_categories.id')
             ->leftJoin('menu_item_variations', 'order_items.menu_item_variation_id', '=', 'menu_item_variations.id')
-            ->whereBetween('orders.date_time', [$this->startDate, $this->endDate])
+            ->whereBetween('orders.date_time', restaurantDayUtcRange($this->startDate, $this->endDate))
             ->where('orders.status', 'paid')
             ->where('menu_items.branch_id', branch()->id);
 
@@ -127,7 +127,7 @@ class ProfitAndLossReport extends Component
         $orderItemsWithModifiers = OrderItem::whereIn('menu_item_id', $menuItemIds)
             ->with(['modifierOptions', 'order'])
             ->whereHas('order', function($query) {
-                $query->whereBetween('date_time', [$this->startDate, $this->endDate])
+                $query->whereBetween('date_time', restaurantDayUtcRange($this->startDate, $this->endDate))
                       ->where('status', 'paid');
             })
             ->get();

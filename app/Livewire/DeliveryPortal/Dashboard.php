@@ -101,10 +101,10 @@ class Dashboard extends Component
             ->count();
 
         $this->collectedTodayTotal = (float) (clone $baseQuery)
-            ->whereDate('recorded_at', now()->toDateString())
+            ->whereBetween('recorded_at', restaurantDayUtcRange())
             ->sum('collected_amount');
         $this->collectedTodayOrders = (int) (clone $baseQuery)
-            ->whereDate('recorded_at', now()->toDateString())
+            ->whereBetween('recorded_at', restaurantDayUtcRange())
             ->count();
 
         $this->totalCodAmount = (float) (clone $baseQuery)

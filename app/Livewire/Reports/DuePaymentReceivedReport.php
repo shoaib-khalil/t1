@@ -110,7 +110,7 @@ class DuePaymentReceivedReport extends Component
         $query = Payment::with(['order.customer'])
             ->whereNotNull('due_amount_received')
             ->where('due_amount_received', '>', 0)
-            ->whereBetween('created_at', [$start, $end]);
+            ->whereBetween('created_at', [$start->copy()->setTimezone('UTC'), $end->copy()->setTimezone('UTC')]);
 
         // Apply customer filter if selected
         if ($this->filterCustomer) {

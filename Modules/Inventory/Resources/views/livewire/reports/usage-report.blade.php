@@ -242,7 +242,7 @@ use Modules\Inventory\Entities\InventoryMovement;
                                 <span class="text-gray-500 dark:text-gray-400">{{ $movement->item->unit->symbol ?? $movement->item->unit->name }}</span>
                             </td>
                             <td class="px-4 py-2 whitespace-nowrap text-gray-900 dark:text-gray-100">
-                                {{ $movement->created_at->format('Y-m-d') }}
+                                {{ $movement->created_at->timezone(timezone())->format('Y-m-d') }}
                             </td>
                             <td class="px-4 py-2 whitespace-nowrap">
                                 @switch($movement->transaction_type)

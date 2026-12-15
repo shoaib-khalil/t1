@@ -125,7 +125,6 @@ class AddExpenses extends Component
             'expense_title' => 'required|string',
             'expense_category_id' => 'required|exists:expense_categories,id',
             'amount' => 'required|numeric|min:0',
-            'expense_date' => 'required',
             'payment_status' => 'required|in:pending,paid',
             'payment_method' => $this->payment_status === 'paid' ? 'required|string' : 'nullable|string',
             'description' => 'nullable|string|max:1000',
@@ -133,7 +132,10 @@ class AddExpenses extends Component
         ]);
 
         // Convert dates to Y-m-d before save
-        $expenseDate = $this->parseRestaurantDate($this->expense_date, 'expense_date');
+        // Expense always belongs to the day it is entered (restaurant time).
+        // After 12 midnight it automatically goes to the new day; back-dating is not allowed.
+        $expenseDate = Carbon::now(timezone())->toDateString();
+        $this->expense_date = Carbon::now(timezone())->format(dateFormat());
         $paymentDate = $this->parseRestaurantDate($this->payment_date, 'payment_date');
         $paymentDueDate = $this->parseRestaurantDate($this->payment_due_date, 'payment_due_date');
 

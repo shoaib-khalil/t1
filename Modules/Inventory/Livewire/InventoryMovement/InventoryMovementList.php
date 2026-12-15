@@ -86,11 +86,11 @@ class InventoryMovementList extends Component
     private function getDateRangeFilter()
     {
         return match($this->dateRange) {
-            'today' => Carbon::today(),
-            'week' => Carbon::now()->startOfWeek(),
-            'month' => Carbon::now()->startOfMonth(),
-            'quarter' => Carbon::now()->startOfQuarter(),
-            default => Carbon::now()->startOfMonth(),
+            'today' => Carbon::today(timezone()),
+            'week' => Carbon::now(timezone())->startOfWeek(),
+            'month' => Carbon::now(timezone())->startOfMonth(),
+            'quarter' => Carbon::now(timezone())->startOfQuarter(),
+            default => Carbon::now(timezone())->startOfMonth(),
         };
     }
 
@@ -107,7 +107,7 @@ class InventoryMovementList extends Component
                 'batchProduction.batchRecipe',
             ])
             ->where('branch_id', branch()->id)
-            ->where('created_at', '>=', $dateFilter);
+            ->where('created_at', '>=', restaurantDayUtcRange($dateFilter)[0]);
 
         if (!empty($this->search)) {
             $search = '%' . $this->search . '%';

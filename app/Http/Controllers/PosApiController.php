@@ -378,7 +378,7 @@ class PosApiController extends Controller
         $timeFormat = $restaurant->time_format ?? timeFormat();
 
         $reservations = Reservation::where('branch_id', $this->branch->id)
-            ->whereDate('reservation_date_time', today())
+            ->whereDate('reservation_date_time', now(timezone())->toDateString())
             ->whereNotNull('table_id')
             ->with('table')
             ->get()

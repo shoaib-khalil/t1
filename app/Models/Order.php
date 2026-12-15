@@ -382,7 +382,7 @@ class Order extends BaseModel
                 $existsQuery->where('created_at', '>=', $startUTC)
                     ->where('created_at', '<=', $endUTC);
             } else {
-                $existsQuery->where('created_at', '>=', $currentTime->startOfDay());
+                $existsQuery->where('created_at', '>=', $currentTime->copy()->startOfDay()->setTimezone('UTC')->toDateTimeString());
             }
             
             $exists = $existsQuery->exists();

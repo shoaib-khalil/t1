@@ -123,10 +123,10 @@ class DeletedOrderReport extends Component
             ->setTimezone('UTC')->toDateTimeString();
 
         $endDateTime = Carbon::createFromFormat($dateFormat . ' H:i', $this->endDate . ' ' . $normalizedEndTime, $timezone)
-            ->setTimezone('UTC')->toDateTimeString();
+            ->endOfMinute()->setTimezone('UTC')->toDateTimeString();
 
         $startTime = Carbon::createFromFormat('H:i', $normalizedStartTime, $timezone)->setTimezone('UTC')->format('H:i');
-        $endTime = Carbon::createFromFormat('H:i', $normalizedEndTime, $timezone)->setTimezone('UTC')->format('H:i');
+        $endTime = Carbon::createFromFormat('H:i', $normalizedEndTime, $timezone)->endOfMinute()->setTimezone('UTC')->format('H:i:s');
 
         return compact('timezone', 'offset', 'startDateTime', 'endDateTime', 'startTime', 'endTime');
     }

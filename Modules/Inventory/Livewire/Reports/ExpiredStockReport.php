@@ -55,8 +55,8 @@ class ExpiredStockReport extends Component
 
     private function getExpiryData()
     {
-        $today = Carbon::today();
-        $endDate = Carbon::today()->addDays($this->filterDays);
+        $today = Carbon::today(timezone());
+        $endDate = Carbon::today(timezone())->addDays($this->filterDays);
 
         $stocks = InventoryStock::query()
             ->whereNotNull('expiry_date')
@@ -75,7 +75,7 @@ class ExpiredStockReport extends Component
 
     public function render()
     {
-        $today = Carbon::today();
+        $today = Carbon::today(timezone());
         $stocks = InventoryStock::query()
             ->whereNotNull('expiry_date')
             ->where('expiry_date', '>=', $today)

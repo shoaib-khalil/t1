@@ -158,10 +158,10 @@ class CashMonitoring extends Component
                 ->where('status', 'settled')
                 ->count(),
             'collected_today_total' => (float) (clone $allCollections)
-                ->whereDate('recorded_at', now()->toDateString())
+                ->whereBetween('recorded_at', restaurantDayUtcRange())
                 ->sum('collected_amount'),
             'collected_today_orders' => (int) (clone $allCollections)
-                ->whereDate('recorded_at', now()->toDateString())
+                ->whereBetween('recorded_at', restaurantDayUtcRange())
                 ->count(),
             'total_cod_amount' => (float) (clone $allCollections)
                 ->sum('expected_amount'),

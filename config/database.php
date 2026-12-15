@@ -54,6 +54,9 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => 'innoDb',
+            // Keep MySQL TIMESTAMP columns (created_at etc.) in UTC, same as the app
+            // timezone and orders.date_time, so date filters match on every server.
+            'timezone' => env('DB_TIMEZONE', '+00:00'),
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],

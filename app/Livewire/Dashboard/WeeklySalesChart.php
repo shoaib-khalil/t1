@@ -11,32 +11,36 @@ class WeeklySalesChart extends Component
 
     public function render()
     {
-        $startOfMonth = now()->startOfMonth()->startOfDay()->toDateTimeString();
-        $tillToday = now()->endOfDay()->toDateTimeString();
+        // Calendar months/days in restaurant timezone (orders.date_time is UTC)
+        $localNow = now(timezone());
+        $offset = $localNow->format('P');
 
-        $startOfLastMonth = now()->subMonth()->startOfMonth()->startOfDay()->toDateTimeString();
-        $endOfLastMonth = now()->subMonth()->endOfMonth()->endOfDay()->toDateTimeString();
+        [$startOfMonth, $tillToday] = restaurantDayUtcRange($localNow->copy()->startOfMonth(), $localNow);
+        [$startOfLastMonth, $endOfLastMonth] = restaurantDayUtcRange(
+            $localNow->copy()->subMonthNoOverflow()->startOfMonth(),
+            $localNow->copy()->subMonthNoOverflow()->endOfMonth()
+        );
 
         $salesData = Order::select(
-            DB::raw('DATE(date_time) as date'),
+            DB::raw("DATE(CONVERT_TZ(date_time, '+00:00', '{$offset}')) as date"),
             DB::raw('SUM(total) as total_sales')
         )
-            ->whereDate('orders.date_time', '>=', $startOfMonth)->whereDate('orders.date_time', '<=', $tillToday)
+            ->whereBetween('orders.date_time', [$startOfMonth, $tillToday])
             ->where('status', 'paid')
             ->groupBy('date')
             ->orderBy('date', 'asc')
             ->get();
 
-        $monthlyEarnings = Order::whereDate('orders.date_time', '>=', $startOfMonth)->whereDate('orders.date_time', '<=', $tillToday)
+        $monthlyEarnings = Order::whereBetween('orders.date_time', [$startOfMonth, $tillToday])
             ->where('status', 'paid')
             ->sum('total');
 
-        $previousEarnings = Order::whereDate('orders.date_time', '>=', $startOfLastMonth)->whereDate('orders.date_time', '<=', $endOfLastMonth)
+        $previousEarnings = Order::whereBetween('orders.date_time', [$startOfLastMonth, $endOfLastMonth])
             ->where('status', 'paid')
             ->sum('total');
 
         $percentChange = calculatePercentChange($monthlyEarnings, $previousEarnings);
-        
+
         return view('livewire.dashboard.weekly-sales-chart', [
             'salesData' => $salesData,
             'monthlyEarnings' => $monthlyEarnings,

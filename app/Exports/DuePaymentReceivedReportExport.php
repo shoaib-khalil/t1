@@ -76,7 +76,7 @@ class DuePaymentReceivedReportExport implements WithMapping, FromCollection, Wit
         $query = Payment::with(['order.customer'])
             ->whereNotNull('due_amount_received')
             ->where('due_amount_received', '>', 0)
-            ->whereBetween('created_at', [$this->startDate, $this->endDate]);
+            ->whereBetween('created_at', [$this->startDate->copy()->setTimezone('UTC'), $this->endDate->copy()->setTimezone('UTC')]);
 
         // Apply customer filter if selected
         if ($this->filterCustomer) {

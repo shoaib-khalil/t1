@@ -460,7 +460,8 @@ class SalesReportExport implements WithMapping, FromCollection, WithHeadings, Wi
                 'total_excluding_tip' => ($item->total_amount ?? 0) - ($orderInfo->tip_amount ?? 0),
                 'delivery_fee' => $orderInfo->delivery_fee ?? 0,
                 'tip_amount' => $orderInfo->tip_amount ?? 0,
-                'cash_amount' => $item->cash_amount ?? 0,
+                // Tip is paid to staff from the cash drawer, so cash is shown after tip (same as Closing)
+                'cash_amount' => ($item->cash_amount ?? 0) - ($orderInfo->tip_amount ?? 0),
                 'card_amount' => $item->card_amount ?? 0,
                 // 'upi_amount' => $item->upi_amount ?? 0,
                 'discount_amount' => $orderInfo->discount_amount ?? 0,

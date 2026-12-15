@@ -24,8 +24,8 @@ class TurnoverReport extends Component
     {
         // Get values from query parameters
         $this->period = request('period', 'weekly');
-        $this->startDate = request('startDate', Carbon::now()->startOfWeek()->format('Y-m-d H:i:s'));
-        $this->endDate = request('endDate', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+        $this->startDate = request('startDate', Carbon::now(timezone())->startOfWeek()->format('Y-m-d H:i:s'));
+        $this->endDate = request('endDate', Carbon::now(timezone())->endOfDay()->format('Y-m-d H:i:s'));
         $this->searchTerm = request('search', '');
         
         $this->loadReportData();
@@ -35,12 +35,12 @@ class TurnoverReport extends Component
     {
         // Update date range based on selected period
         $this->startDate = match($this->period) {
-            'daily' => Carbon::now()->format('Y-m-d'),
-            'monthly' => Carbon::now()->startOfMonth()->format('Y-m-d'),
-            default => Carbon::now()->startOfWeek()->format('Y-m-d') // weekly is default
+            'daily' => Carbon::now(timezone())->format('Y-m-d'),
+            'monthly' => Carbon::now(timezone())->startOfMonth()->format('Y-m-d'),
+            default => Carbon::now(timezone())->startOfWeek()->format('Y-m-d') // weekly is default
         };
         
-        $this->endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+        $this->endDate = Carbon::now(timezone())->endOfDay()->format('Y-m-d H:i:s');
         
         $this->resetPage();
         $this->loadReportData();
@@ -71,7 +71,7 @@ class TurnoverReport extends Component
             ->withSum(['movements as total_usage' => function($query) {
                 $query->where('transaction_type', InventoryMovement::TRANSACTION_TYPE_ORDER_USED)
                     ->when($this->startDate && $this->endDate, function($query) {
-                        $query->whereBetween('created_at', [$this->startDate, $this->endDate]);
+                        $query->whereBetween('created_at', restaurantDayUtcRange($this->startDate, $this->endDate));
                     });
             }], 'quantity')
             ->orderByDesc('total_usage')
@@ -135,13 +135,13 @@ class TurnoverReport extends Component
             ->withSum(['movements as total_usage' => function($query) {
                 $query->where('transaction_type', InventoryMovement::TRANSACTION_TYPE_ORDER_USED)
                     ->when($this->startDate && $this->endDate, function($query) {
-                        $query->whereBetween('created_at', [$this->startDate, $this->endDate]);
+                        $query->whereBetween('created_at', restaurantDayUtcRange($this->startDate, $this->endDate));
                     });
             }], 'quantity')
             ->withCount(['movements as movement_count' => function($query) {
                 $query->where('transaction_type', InventoryMovement::TRANSACTION_TYPE_ORDER_USED)
                     ->when($this->startDate && $this->endDate, function($query) {
-                        $query->whereBetween('created_at', [$this->startDate, $this->endDate]);
+                        $query->whereBetween('created_at', restaurantDayUtcRange($this->startDate, $this->endDate));
                     });
             }]);
 

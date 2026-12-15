@@ -129,7 +129,7 @@ class EditExpense extends Component
             'expense_category_id' => $this->expense_category_id,
             'expense_title' => $this->expense_title,
             'amount' => $this->amount,
-            'expense_date' => $this->expense_date ? \Carbon\Carbon::createFromFormat($dateFormat, $this->expense_date) : null,
+            // expense_date is locked: it stays on the day the expense was entered
             'payment_status' => $this->payment_status,
             'payment_date' => $this->payment_date ? \Carbon\Carbon::createFromFormat($dateFormat, $this->payment_date) : null,
             'payment_due_date' => $this->payment_due_date ? \Carbon\Carbon::createFromFormat($dateFormat, $this->payment_due_date) : null,

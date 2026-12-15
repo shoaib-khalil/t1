@@ -41,7 +41,7 @@ class Dashboard extends Component
         return InventoryMovement::query()
             ->with(['item'])
             ->where('transaction_type', InventoryMovement::TRANSACTION_TYPE_STOCK_ADDED)
-            ->where('expiration_date', '<=', now()->addDays(7))
+            ->where('expiration_date', '<=', now(timezone())->addDays(7))
             ->orderBy('expiration_date', 'asc')
             ->get();
     }
@@ -88,23 +88,23 @@ class Dashboard extends Component
                 $query->where('transaction_type', InventoryMovement::TRANSACTION_TYPE_ORDER_USED);
 
                 if ($this->selectedPeriod === 'daily') {
-                    $query->whereDate('created_at', Carbon::today());
+                    $query->whereBetween('created_at', restaurantDayUtcRange());
                 } elseif ($this->selectedPeriod === 'weekly') {
-                    $query->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()]);
+                    $query->whereBetween('created_at', restaurantDayUtcRange(Carbon::now(timezone())->startOfWeek(), Carbon::now(timezone())->endOfWeek()));
                 } elseif ($this->selectedPeriod === 'monthly') {
-                    $query->whereMonth('created_at', Carbon::now()->month);
+                    $query->whereBetween('created_at', restaurantDayUtcRange(Carbon::now(timezone())->startOfMonth(), Carbon::now(timezone())->endOfMonth()));
                 }
             }], 'quantity')
             ->withSum(['movements as total_waste' => function ($query) {
                 $query->where('transaction_type', InventoryMovement::TRANSACTION_TYPE_WASTE)
                     ->when($this->selectedPeriod === 'daily', function ($query) {
-                        $query->whereDate('created_at', Carbon::today());
+                        $query->whereBetween('created_at', restaurantDayUtcRange());
                     })
                     ->when($this->selectedPeriod === 'weekly', function ($query) {
-                        $query->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()]);
+                        $query->whereBetween('created_at', restaurantDayUtcRange(Carbon::now(timezone())->startOfWeek(), Carbon::now(timezone())->endOfWeek()));
                     })
                     ->when($this->selectedPeriod === 'monthly', function ($query) {
-                        $query->whereMonth('created_at', Carbon::now()->month);
+                        $query->whereBetween('created_at', restaurantDayUtcRange(Carbon::now(timezone())->startOfMonth(), Carbon::now(timezone())->endOfMonth()));
                     });
             }], 'quantity');
 
@@ -195,11 +195,11 @@ class Dashboard extends Component
                 $query->where('transaction_type', InventoryMovement::TRANSACTION_TYPE_ORDER_USED);
 
                 if ($this->selectedPeriod === 'daily') {
-                    $query->whereDate('created_at', Carbon::today());
+                    $query->whereBetween('created_at', restaurantDayUtcRange());
                 } elseif ($this->selectedPeriod === 'weekly') {
-                    $query->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()]);
+                    $query->whereBetween('created_at', restaurantDayUtcRange(Carbon::now(timezone())->startOfWeek(), Carbon::now(timezone())->endOfWeek()));
                 } elseif ($this->selectedPeriod === 'monthly') {
-                    $query->whereMonth('created_at', Carbon::now()->month);
+                    $query->whereBetween('created_at', restaurantDayUtcRange(Carbon::now(timezone())->startOfMonth(), Carbon::now(timezone())->endOfMonth()));
                 }
             }], 'quantity')
             ->withSum(['movements as stock_added' => function ($query) {

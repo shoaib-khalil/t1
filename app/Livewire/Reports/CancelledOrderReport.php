@@ -89,10 +89,10 @@ class CancelledOrderReport extends Component
             ->setTimezone('UTC')->toDateTimeString();
 
         $endDateTime = Carbon::createFromFormat($dateFormat . ' H:i', $this->endDate . ' ' . $this->endTime, $timezone)
-            ->setTimezone('UTC')->toDateTimeString();
+            ->endOfMinute()->setTimezone('UTC')->toDateTimeString();
 
         $startTime = Carbon::parse($this->startTime, $timezone)->setTimezone('UTC')->format('H:i');
-        $endTime = Carbon::parse($this->endTime, $timezone)->setTimezone('UTC')->format('H:i');
+        $endTime = Carbon::parse($this->endTime, $timezone)->endOfMinute()->setTimezone('UTC')->format('H:i:s');
 
         return compact('timezone', 'offset', 'startDateTime', 'endDateTime', 'startTime', 'endTime');
     }

@@ -334,7 +334,7 @@ class OfflineController extends Controller
                     ->where('branch_id', $executive->branch_id)
                     ->where('delivery_executive_id', $executive->id)
                     ->whereNotIn('order_status', OrderStatus::terminalProgressValues())
-                    ->whereDate('date_time', now()->toDateString())
+                    ->whereBetween('date_time', restaurantDayUtcRange())
                     ->exists();
 
                 return [

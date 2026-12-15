@@ -554,7 +554,7 @@ class TaxReport extends Component
         // Parse the date and create date range for that specific date
         $dateCarbon = Carbon::createFromFormat('Y-m-d', $date, $dateTimeData['timezone']);
         $startDateTime = $dateCarbon->copy()->setTimeFromTimeString($this->startTime ?: '00:00')->setTimezone('UTC')->toDateTimeString();
-        $endDateTime = $dateCarbon->copy()->setTimeFromTimeString($this->endTime ?: '23:59')->setTimezone('UTC')->toDateTimeString();
+        $endDateTime = $dateCarbon->copy()->setTimeFromTimeString($this->endTime ?: '23:59')->endOfMinute()->setTimezone('UTC')->toDateTimeString();
 
         // Get orders for this specific date
         $orders = Order::with(['items.menuItem', 'items.menuItemVariation', 'taxes.tax'])
@@ -611,11 +611,11 @@ class TaxReport extends Component
 
         // Set times on the dates
         $startDateTime = $startDateCarbon->copy()->setTimeFromTimeString($startTimeStr)->setTimezone('UTC')->toDateTimeString();
-        $endDateTime = $endDateCarbon->copy()->setTimeFromTimeString($endTimeStr)->setTimezone('UTC')->toDateTimeString();
+        $endDateTime = $endDateCarbon->copy()->setTimeFromTimeString($endTimeStr)->endOfMinute()->setTimezone('UTC')->toDateTimeString();
 
         // Keep times in restaurant timezone for SQL TIME() comparison (we'll convert datetime in SQL)
         $startTime = $startTimeStr;
-        $endTime = $endTimeStr;
+        $endTime = strlen($endTimeStr) === 5 ? $endTimeStr . ':59' : $endTimeStr; // include the whole last minute
 
         return compact('timezone', 'startDateTime', 'endDateTime', 'startTime', 'endTime');
     }

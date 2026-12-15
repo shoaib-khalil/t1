@@ -68,6 +68,10 @@
                 <h3 class="px-4 py-3 text-sm font-semibold text-gray-900 border-b dark:text-white dark:border-gray-700">@lang('modules.closingReport.paymentBreakdown')</h3>
                 <table class="min-w-full text-sm">
                     <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-gray-700 dark:text-gray-300">
+                        @if ($report['tip'] > 0)
+                            <tr class="text-gray-500 dark:text-gray-400"><td class="px-4 py-2">@lang('modules.closingReport.cashReceived')</td><td class="px-4 py-2 text-end">{{ currency_format($report['cashReceived'], $currencyId) }}</td></tr>
+                            <tr class="text-gray-500 dark:text-gray-400"><td class="px-4 py-2">@lang('modules.closingReport.lessTip')</td><td class="px-4 py-2 text-end text-red-600">- {{ currency_format($report['tip'], $currencyId) }}</td></tr>
+                        @endif
                         <tr><td class="px-4 py-2">@lang('modules.closingReport.cash')</td><td class="px-4 py-2 text-end">{{ currency_format($report['cash'], $currencyId) }}</td></tr>
                         <tr><td class="px-4 py-2">@lang('modules.closingReport.card')</td><td class="px-4 py-2 text-end">{{ currency_format($report['card'], $currencyId) }}</td></tr>
                         <tr><td class="px-4 py-2">@lang('modules.closingReport.bankTransfer')</td><td class="px-4 py-2 text-end">{{ currency_format($report['bankTransfer'], $currencyId) }}</td></tr>
@@ -77,7 +81,7 @@
                         @if ($report['other'] > 0)
                             <tr><td class="px-4 py-2">@lang('modules.closingReport.other')</td><td class="px-4 py-2 text-end">{{ currency_format($report['other'], $currencyId) }}</td></tr>
                         @endif
-                        <tr class="font-semibold bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white"><td class="px-4 py-2">@lang('modules.closingReport.totalSale')</td><td class="px-4 py-2 text-end">{{ currency_format($report['totalSale'], $currencyId) }}</td></tr>
+                        <tr class="font-semibold bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white"><td class="px-4 py-2">@lang('modules.closingReport.saleExcludingTip')</td><td class="px-4 py-2 text-end">{{ currency_format($report['saleExcludingTip'], $currencyId) }}</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -103,7 +107,7 @@
             <h3 class="px-4 py-3 text-sm font-semibold text-gray-900 border-b dark:text-white dark:border-gray-700">@lang('modules.closingReport.closingSummary')</h3>
             <table class="min-w-full text-sm">
                 <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-gray-700 dark:text-gray-300">
-                    <tr><td class="px-4 py-2">@lang('modules.closingReport.totalSale')</td><td class="px-4 py-2 text-end">{{ currency_format($report['totalSale'], $currencyId) }}</td></tr>
+                    <tr><td class="px-4 py-2">@lang('modules.closingReport.saleExcludingTip')</td><td class="px-4 py-2 text-end">{{ currency_format($report['saleExcludingTip'], $currencyId) }}</td></tr>
                     <tr><td class="px-4 py-2">@lang('modules.closingReport.lessExpense')</td><td class="px-4 py-2 text-end text-red-600">- {{ currency_format($report['totalExpense'], $currencyId) }}</td></tr>
                     <tr class="font-semibold text-gray-900 dark:text-white"><td class="px-4 py-2">@lang('modules.closingReport.netTotal')</td><td class="px-4 py-2 text-end">{{ currency_format($report['netTotal'], $currencyId) }}</td></tr>
                     <tr><td class="px-4 py-2">@lang('modules.closingReport.cashSale')</td><td class="px-4 py-2 text-end">{{ currency_format($report['cash'], $currencyId) }}</td></tr>

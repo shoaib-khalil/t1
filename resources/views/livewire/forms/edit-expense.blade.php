@@ -68,7 +68,7 @@
                     @lang('modules.expenses.expenseDate') <span class="text-red-500">*</span>
                 </label>
                 <div class="mt-1">
-                    <x-datepicker wire:model.defer="expense_date" id="expense_date"   />
+                    <input type="text" id="expense_date" value="{{ $expense_date }}" readonly disabled class="block w-full rounded-md border-gray-300 bg-gray-100 text-gray-600 cursor-not-allowed dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 sm:text-sm" />
                 </div>
                 @error('expense_date')
                     <span class="text-red-500 text-sm">{{ $message }}</span>

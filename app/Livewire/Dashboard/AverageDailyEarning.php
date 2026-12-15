@@ -14,22 +14,20 @@ class AverageDailyEarning extends Component
     
     public function mount()
     {
-        $currentMonth = now()->format('Y-m');
-        $daysInMonth = now()->format('d');
+        // Calendar months in restaurant timezone (orders.date_time is UTC)
+        $localNow = now(timezone());
+        $daysInMonth = (int) $localNow->format('d');
+        $previousMonth = $localNow->copy()->subMonthNoOverflow();
+        $daysInPreviousMonth = $previousMonth->daysInMonth;
 
-        $previousMonth = now()->subMonth()->format('Y-m');
-        $daysInPreviousMonth = now()->subMonth()->daysInMonth;
-    
         $totalEarnings = Order::where('status', 'paid')
-            ->whereYear('date_time', now()->year)
-            ->whereMonth('date_time', now()->month)
+            ->whereBetween('orders.date_time', restaurantDayUtcRange($localNow->copy()->startOfMonth(), $localNow->copy()->endOfMonth()))
             ->sum('total');
 
         $totalPreviousEarnings = Order::where('status', 'paid')
-            ->whereYear('date_time', now()->subMonth()->year)
-            ->whereMonth('date_time', now()->subMonth()->month)
+            ->whereBetween('orders.date_time', restaurantDayUtcRange($previousMonth->copy()->startOfMonth(), $previousMonth->copy()->endOfMonth()))
             ->sum('total');
-    
+
         $this->orderCount = ($totalEarnings / $daysInMonth);
 
         $averageDailyPreviousEarnings = $totalPreviousEarnings / $daysInPreviousMonth;

@@ -77,6 +77,10 @@
 
         <div class="section">@lang('modules.closingReport.paymentBreakdown')</div>
         <table>
+            @if ($report['tip'] > 0)
+                <tr><td>@lang('modules.closingReport.cashReceived')</td><td class="value">{{ $money($report['cashReceived']) }}</td></tr>
+                <tr><td>@lang('modules.closingReport.lessTip')</td><td class="value">- {{ $money($report['tip']) }}</td></tr>
+            @endif
             <tr><td>@lang('modules.closingReport.cash')</td><td class="value">{{ $money($report['cash']) }}</td></tr>
             <tr><td>@lang('modules.closingReport.card')</td><td class="value">{{ $money($report['card']) }}</td></tr>
             <tr><td>@lang('modules.closingReport.bankTransfer')</td><td class="value">{{ $money($report['bankTransfer']) }}</td></tr>
@@ -86,7 +90,7 @@
             @if ($report['other'] > 0)
                 <tr><td>@lang('modules.closingReport.other')</td><td class="value">{{ $money($report['other']) }}</td></tr>
             @endif
-            <tr class="subtotal"><td>@lang('modules.closingReport.totalSale')</td><td class="value">{{ $money($report['totalSale']) }}</td></tr>
+            <tr class="subtotal"><td>@lang('modules.closingReport.saleExcludingTip')</td><td class="value">{{ $money($report['saleExcludingTip']) }}</td></tr>
         </table>
 
         <div class="section">@lang('modules.closingReport.expenses')</div>
@@ -101,7 +105,7 @@
 
         <div class="section">@lang('modules.closingReport.closingSummary')</div>
         <table>
-            <tr><td>@lang('modules.closingReport.totalSale')</td><td class="value">{{ $money($report['totalSale']) }}</td></tr>
+            <tr><td>@lang('modules.closingReport.saleExcludingTip')</td><td class="value">{{ $money($report['saleExcludingTip']) }}</td></tr>
             <tr><td>@lang('modules.closingReport.lessExpense')</td><td class="value">- {{ $money($report['totalExpense']) }}</td></tr>
             <tr class="subtotal"><td>@lang('modules.closingReport.netTotal')</td><td class="value">{{ $money($report['netTotal']) }}</td></tr>
             <tr><td>@lang('modules.closingReport.cashSale')</td><td class="value">{{ $money($report['cash']) }}</td></tr>

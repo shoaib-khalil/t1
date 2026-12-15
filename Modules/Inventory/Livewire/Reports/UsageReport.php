@@ -25,8 +25,8 @@ class UsageReport extends Component
     public function mount()
     {
         $this->period = request('period', 'weekly');
-        $this->startDate = request('startDate', Carbon::now()->startOfWeek()->format('Y-m-d H:i:s'));
-        $this->endDate = request('endDate', Carbon::now()->endOfDay()->format('Y-m-d H:i:s'));
+        $this->startDate = request('startDate', Carbon::now(timezone())->startOfWeek()->format('Y-m-d H:i:s'));
+        $this->endDate = request('endDate', Carbon::now(timezone())->endOfDay()->format('Y-m-d H:i:s'));
         $this->searchTerm = request('search', '');
         
         $this->loadReportData();
@@ -35,12 +35,12 @@ class UsageReport extends Component
     public function updatedPeriod()
     {
         $this->startDate = match($this->period) {
-            'daily' => Carbon::now()->format('Y-m-d'),
-            'monthly' => Carbon::now()->startOfMonth()->format('Y-m-d'),
-            default => Carbon::now()->startOfWeek()->format('Y-m-d')
+            'daily' => Carbon::now(timezone())->format('Y-m-d'),
+            'monthly' => Carbon::now(timezone())->startOfMonth()->format('Y-m-d'),
+            default => Carbon::now(timezone())->startOfWeek()->format('Y-m-d')
         };
         
-        $this->endDate = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
+        $this->endDate = Carbon::now(timezone())->endOfDay()->format('Y-m-d H:i:s');
         
         $this->resetPage();
         $this->loadReportData();
@@ -145,7 +145,7 @@ class UsageReport extends Component
     private function getMovementData($startDate, $endDate)
     {
         $query = InventoryMovement::query()
-            ->whereBetween('created_at', [$startDate, $endDate])
+            ->whereBetween('created_at', restaurantDayUtcRange($startDate, $endDate))
             ->where('transaction_type', '!=', InventoryMovement::TRANSACTION_TYPE_STOCK_ADDED);
 
         if ($this->searchTerm) {
@@ -154,10 +154,12 @@ class UsageReport extends Component
             });
         }
 
+        $tzOffset = now(timezone())->format('P');
+
         $periodFormat = match($this->period) {
-            'weekly' => 'DATE(DATE_SUB(created_at, INTERVAL WEEKDAY(created_at) DAY))',
-            'monthly' => 'DATE_FORMAT(created_at, "%Y-%m-01")',
-            default => 'DATE(created_at)'
+            'weekly' => 'DATE(DATE_SUB(CONVERT_TZ(created_at, "+00:00", "' . $tzOffset . '"), INTERVAL WEEKDAY(CONVERT_TZ(created_at, "+00:00", "' . $tzOffset . '")) DAY))',
+            'monthly' => 'DATE_FORMAT(CONVERT_TZ(created_at, "+00:00", "' . $tzOffset . '"), "%Y-%m-01")',
+            default => 'DATE(CONVERT_TZ(created_at, "+00:00", "' . $tzOffset . '"))'
         };
 
         $movements = $query->selectRaw($periodFormat . ' as date, SUM(quantity) as total')
@@ -183,16 +185,17 @@ class UsageReport extends Component
 
     private function getExpectedUsageData($startDate, $endDate)
     {
+        $tzOffset = now(timezone())->format('P');
         $periodFormat = match($this->period) {
-            'weekly' => 'DATE(DATE_SUB(orders.date_time, INTERVAL WEEKDAY(orders.date_time) DAY))',
-            'monthly' => 'DATE_FORMAT(orders.date_time, "%Y-%m-01")',
-            default => 'DATE(orders.date_time)'
+            'weekly' => 'DATE(DATE_SUB(CONVERT_TZ(orders.date_time, "+00:00", "' . $tzOffset . '"), INTERVAL WEEKDAY(CONVERT_TZ(orders.date_time, "+00:00", "' . $tzOffset . '")) DAY))',
+            'monthly' => 'DATE_FORMAT(CONVERT_TZ(orders.date_time, "+00:00", "' . $tzOffset . '"), "%Y-%m-01")',
+            default => 'DATE(CONVERT_TZ(orders.date_time, "+00:00", "' . $tzOffset . '"))'
         };
 
         // Get order dates and group by period
         $orderDates = OrderItem::query()
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
-            ->whereBetween('orders.date_time', [$startDate, $endDate])
+            ->whereBetween('orders.date_time', restaurantDayUtcRange($startDate, $endDate))
             ->where('orders.status', 'paid')
             ->selectRaw($periodFormat . ' as date')
             ->distinct()
@@ -258,13 +261,15 @@ class UsageReport extends Component
                     $q->where('name', 'like', '%' . $this->searchTerm . '%');
                 });
             })
-            ->whereBetween('created_at', [$this->startDate, $this->endDate])
+            ->whereBetween('created_at', restaurantDayUtcRange($this->startDate, $this->endDate))
             ->where('transaction_type', '!=', InventoryMovement::TRANSACTION_TYPE_STOCK_ADDED);
 
+        $tzOffset = now(timezone())->format('P');
+
         $periodFormat = match($this->period) {
-            'weekly' => 'DATE(DATE_SUB(created_at, INTERVAL WEEKDAY(created_at) DAY))',
-            'monthly' => 'DATE_FORMAT(created_at, "%Y-%m-01")',
-            default => 'DATE(created_at)'
+            'weekly' => 'DATE(DATE_SUB(CONVERT_TZ(created_at, "+00:00", "' . $tzOffset . '"), INTERVAL WEEKDAY(CONVERT_TZ(created_at, "+00:00", "' . $tzOffset . '")) DAY))',
+            'monthly' => 'DATE_FORMAT(CONVERT_TZ(created_at, "+00:00", "' . $tzOffset . '"), "%Y-%m-01")',
+            default => 'DATE(CONVERT_TZ(created_at, "+00:00", "' . $tzOffset . '"))'
         };
 
         return $query->select('inventory_movements.*')
@@ -282,7 +287,7 @@ class UsageReport extends Component
                     $q->where('name', 'like', '%' . $this->searchTerm . '%');
                 });
             })
-            ->whereBetween('created_at', [$this->startDate, $this->endDate])
+            ->whereBetween('created_at', restaurantDayUtcRange($this->startDate, $this->endDate))
             ->where('transaction_type', '!=', InventoryMovement::TRANSACTION_TYPE_STOCK_ADDED)
             ->sum('quantity');
     }
@@ -302,7 +307,7 @@ class UsageReport extends Component
                     $q->where('name', 'like', '%' . $this->searchTerm . '%');
                 });
             })
-            ->whereBetween('created_at', [$previousStart, $previousEnd])
+            ->whereBetween('created_at', restaurantDayUtcRange($previousStart, $previousEnd))
             ->where('transaction_type', '!=', InventoryMovement::TRANSACTION_TYPE_STOCK_ADDED)
             ->sum('quantity');
 
@@ -329,7 +334,7 @@ class UsageReport extends Component
         $menuItemOrders = OrderItem::query()
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->leftJoin('menu_item_variations', 'order_items.menu_item_variation_id', '=', 'menu_item_variations.id')
-            ->whereBetween('orders.date_time', [$startDate, $endDate])
+            ->whereBetween('orders.date_time', restaurantDayUtcRange($startDate, $endDate))
             ->where('orders.status', 'paid')
             ->select([
                 'order_items.id as order_item_id',
@@ -343,7 +348,7 @@ class UsageReport extends Component
         $modifierOrders = OrderItemModifierOption::query()
             ->join('order_items', 'order_item_modifier_options.order_item_id', '=', 'order_items.id')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
-            ->whereBetween('orders.date_time', [$startDate, $endDate])
+            ->whereBetween('orders.date_time', restaurantDayUtcRange($startDate, $endDate))
             ->where('orders.status', 'paid')
             ->select([
                 'order_item_modifier_options.modifier_option_id',

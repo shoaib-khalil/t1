@@ -29,7 +29,7 @@ class ForecastingReport extends Component
         $this->searchTerm = request('search', '');
         
         // Calculate dates based on period
-        $this->endDate = Carbon::now()->endOfDay();
+        $this->endDate = Carbon::now(timezone())->endOfDay();
         $this->startDate = $this->endDate->copy()->subDays($this->period);
         
         $this->loadReportData();
@@ -37,7 +37,7 @@ class ForecastingReport extends Component
 
     public function updatedPeriod()
     {
-        $this->endDate = Carbon::now()->endOfDay();
+        $this->endDate = Carbon::now(timezone())->endOfDay();
         $this->startDate = $this->endDate->copy()->subDays($this->period);
         
         $this->resetPage();
@@ -104,13 +104,13 @@ class ForecastingReport extends Component
         // Convert period to number of days
         $periodDays = (int) $this->period;
 
-        $endDate = Carbon::today();
+        $endDate = Carbon::today(timezone());
         $startDate = $endDate->copy()->subDays($periodDays);
         
         // Get historical data
         $query = InventoryMovement::query()
             ->where('transaction_type', InventoryMovement::TRANSACTION_TYPE_ORDER_USED)
-            ->whereBetween('created_at', [$startDate, $endDate]);
+            ->whereBetween('created_at', restaurantDayUtcRange($startDate, $endDate));
 
         if ($this->selectedItem) {
             $query->where('inventory_item_id', $this->selectedItem);
@@ -163,7 +163,7 @@ class ForecastingReport extends Component
         // Convert period to number of days
         $periodDays = (int) $this->period;
 
-        $this->endDate = Carbon::now()->endOfDay();
+        $this->endDate = Carbon::now(timezone())->endOfDay();
         $this->startDate = $this->endDate->copy()->subDays($periodDays);
         
         $query = InventoryItem::query()
@@ -177,13 +177,13 @@ class ForecastingReport extends Component
             ->withSum(['movements as total_usage' => function($query) {
                 $query->where('transaction_type', InventoryMovement::TRANSACTION_TYPE_ORDER_USED)
                     ->when($this->startDate && $this->endDate, function($query) {
-                        $query->whereBetween('created_at', [$this->startDate, $this->endDate]);
+                        $query->whereBetween('created_at', restaurantDayUtcRange($this->startDate, $this->endDate));
                     });
             }], 'quantity')
             ->withCount(['movements as movement_count' => function($query) {
                 $query->where('transaction_type', InventoryMovement::TRANSACTION_TYPE_ORDER_USED)
                     ->when($this->startDate && $this->endDate, function($query) {
-                        $query->whereBetween('created_at', [$this->startDate, $this->endDate]);
+                        $query->whereBetween('created_at', restaurantDayUtcRange($this->startDate, $this->endDate));
                     });
             }]);
 

@@ -26,8 +26,8 @@ class BatchProductionReport extends Component
 
     public function mount()
     {
-        $this->startDate = now()->startOfMonth()->format('Y-m-d');
-        $this->endDate = now()->format('Y-m-d');
+        $this->startDate = now(timezone())->startOfMonth()->format('Y-m-d');
+        $this->endDate = now(timezone())->format('Y-m-d');
     }
 
     public function paginationView()
@@ -39,10 +39,7 @@ class BatchProductionReport extends Component
     {
         $query = BatchProduction::with(['batchRecipe.yieldUnit', 'producedBy'])
             ->where('branch_id', branch()->id)
-            ->whereBetween('created_at', [
-                $this->startDate . ' 00:00:00',
-                $this->endDate . ' 23:59:59'
-            ]);
+            ->whereBetween('created_at', restaurantDayUtcRange($this->startDate, $this->endDate));
 
         if ($this->batchRecipeFilter) {
             $query->where('batch_recipe_id', $this->batchRecipeFilter);
@@ -61,10 +58,7 @@ class BatchProductionReport extends Component
     public function getSummary()
     {
         $query = BatchProduction::where('branch_id', branch()->id)
-            ->whereBetween('created_at', [
-                $this->startDate . ' 00:00:00',
-                $this->endDate . ' 23:59:59'
-            ]);
+            ->whereBetween('created_at', restaurantDayUtcRange($this->startDate, $this->endDate));
 
         if ($this->batchRecipeFilter) {
             $query->where('batch_recipe_id', $this->batchRecipeFilter);
